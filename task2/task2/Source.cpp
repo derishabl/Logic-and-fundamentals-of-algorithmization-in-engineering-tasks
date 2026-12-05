@@ -1,4 +1,3 @@
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
@@ -13,7 +12,6 @@ struct Node
     Node* next;
 };
 
-// Генерация матрицы смежности
 void GenerateGraph(int** G, int n, int p)
 {
     for (int i = 0; i < n; i++)
@@ -28,7 +26,6 @@ void GenerateGraph(int** G, int n, int p)
     }
 }
 
-// Вывод матрицы смежности
 void PrintGraph(int** G, int n)
 {
     printf("\nМатрица смежности:\n");
@@ -42,7 +39,6 @@ void PrintGraph(int** G, int n)
     }
 }
 
-// Создание списков смежности
 void CreateList(int** G, Node** L, int n)
 {
     for (int i = 0; i < n; i++)
@@ -63,7 +59,6 @@ void CreateList(int** G, Node** L, int n)
     }
 }
 
-// Вывод списков смежности
 void PrintList(Node** L, int n)
 {
     printf("\nСписки смежности:\n");
@@ -84,7 +79,6 @@ void PrintList(Node** L, int n)
     }
 }
 
-// BFS для матрицы смежности
 void BFSD(int** G, int n, int v, int* DIST)
 {
     queue<int> Q;
@@ -108,7 +102,6 @@ void BFSD(int** G, int n, int v, int* DIST)
     }
 }
 
-// BFS для списков смежности
 void BFSDList(Node** L, int v, int* DIST)
 {
     queue<int> Q;
@@ -138,7 +131,6 @@ void BFSDList(Node** L, int v, int* DIST)
     }
 }
 
-// DFS для матрицы смежности
 void DFSD(int** G, int n, int v, int* DIST)
 {
     for (int i = 0; i < n; i++)
@@ -156,7 +148,8 @@ void DFSD(int** G, int n, int v, int* DIST)
     }
 }
 
-// DFS для списков смежности
+
+
 void DFSDList(Node** L, int v, int* DIST)
 {
     Node* t = L[v];
@@ -177,20 +170,43 @@ void DFSDList(Node** L, int v, int* DIST)
     }
 }
 
-// Заполнение вектора расстояний
 void InitDist(int* DIST, int n)
 {
     for (int i = 0; i < n; i++)
         DIST[i] = -1;
 }
 
-// Вывод расстояний
 void PrintDist(int* DIST, int n)
 {
     printf("\nРасстояния:\n");
 
     for (int i = 0; i < n; i++)
         printf("До вершины %d: %d\n", i + 1, DIST[i]);
+}
+
+void DistMatrixBFSD(int** G, int n, int** DISTANCE) {
+    for (int i = 0; i < n; i++) {
+        InitDist(DISTANCE[i], n);
+        BFSD(G, n, i, DISTANCE[i]);
+    }
+}
+
+void DistMatrixDFSD(int** G, int n, int** DISTANCE) {
+    for (int i = 0; i < n; i++) {
+        InitDist(DISTANCE[i], n);
+        DISTANCE[i][i] = 0;
+        DFSD(G, n, i, DISTANCE[i]);
+    }
+}
+
+void PrintDistance(int** DISTANCE, int n) {
+    printf("\nМатрицы расстояний:\n");
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            printf("%3d ", DISTANCE[i][j]);
+        }
+        printf("\n");
+    }
 }
 
 int main()
@@ -207,7 +223,6 @@ int main()
     printf("Введите вероятность ребра (0-100): ");
     scanf("%d", &p);
 
-    // Выделение памяти
     int** G = (int**)malloc(n * sizeof(int*));
 
     for (int i = 0; i < n; i++)
@@ -215,22 +230,40 @@ int main()
 
     Node** L = (Node**)malloc(n * sizeof(Node*));
     int* DIST = (int*)malloc(n * sizeof(int));
+    int** DISTANCE = (int**)malloc(n * sizeof(int));
 
-    // Генерация и вывод матрицы
+    for (int i = 0; i < n; i++)
+        DISTANCE[i] = (int*)malloc(n * sizeof(int));
+
     GenerateGraph(G, n, p);
     PrintGraph(G, n);
 
-    // Создание и вывод списков
     CreateList(G, L, n);
     PrintList(L, n);
 
-    // Выбор исходной вершины
     printf("\nВведите исходную вершину: ");
     scanf("%d", &v);
 
     v--;
 
-    // DFS для матрицы смежности
+
+
+    InitDist(DIST, n);
+    DIST[v] = 0;
+    BFSD(G, n, v, DIST);
+
+    printf("\nBFS для матрицы смежности:\n");
+    PrintDist(DIST, n);
+
+    InitDist(DIST, n);
+    DIST[v] = 0;
+    BFSDList(L, v, DIST);
+    printf("\nМатрица расстояний для BFS:\n");
+    DistMatrixBFSD(G, n, DISTANCE);
+    PrintDistance(DISTANCE, n);
+    printf("\nBFS для списков смежности:\n");
+    PrintDist(DIST, n);
+
     InitDist(DIST, n);
     DIST[v] = 0;
 
@@ -240,17 +273,15 @@ int main()
 
     PrintDist(DIST, n);
 
-    // DFS для списков смежности
     InitDist(DIST, n);
     DIST[v] = 0;
-
-    printf("\nDFS для списков смежности:\n");
-
     DFSDList(L, v, DIST);
-
+    printf("\nМатрица расстояний для DFS:\n");
+    DistMatrixDFSD(G, n, DISTANCE);
+    PrintDistance(DISTANCE, n);
+    printf("\nDFS для списков смежности:\n");;
     PrintDist(DIST, n);
 
-    // Количество повторений алгоритмов
     int repeat;
 
     if (n <= 10)
@@ -262,10 +293,8 @@ int main()
     else
         repeat = 10;
 
-    // Сравнение времени работы
     printf("\nВремя работы алгоритмов:\n");
 
-    // BFS для матрицы
     start = clock();
 
     for (int i = 0; i < repeat; i++)
@@ -323,18 +352,6 @@ int main()
     printf("DFS (списки): %.9f мс\n",
         (double)(end - start) * 1000 / CLOCKS_PER_SEC / repeat);
 
-    // Освобождение памяти
-    for (int i = 0; i < n; i++)
-    {
-        free(G[i]);
-
-        while (L[i] != NULL)
-        {
-            Node* t = L[i];
-            L[i] = L[i]->next;
-            free(t);
-        }
-    }
 
     free(G);
     free(L);
